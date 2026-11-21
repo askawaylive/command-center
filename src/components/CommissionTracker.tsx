@@ -339,7 +339,6 @@ export function CommissionTracker({
   const nextYear = nextAnnualTier(year);
   const wr = winRate(jobs, today);
   const sched = useMemo(() => payouts(jobs, s), [jobs, s]);
-  const nextPay = sched.list.find((p) => p.month === nextMonth(thisMonth));
   const paidSoon = sched.list.find((p) => p.month === thisMonth);
   const sentOpen = jobs.filter((j) => j.status === "sent");
   const cols = useColumnWidths(`cols:jobs-${business.id}`, COL_DEFAULTS);
@@ -480,18 +479,28 @@ export function CommissionTracker({
   );
 
   const widgets: Widget[] = [
-    { id: "payday", bare: true, half: true, smH: 4, at: { x: 0, y: 0, w: 3, h: 3, minW: 2, minH: 2 }, children: (
-          <Tile
-            label={`Payday · early ${monthLabel(nextMonth(thisMonth), { month: "long" })}`}
-            value={money((nextPay?.commission ?? 0) + (nextPay?.bonus ?? 0))}
-            sub={
-              nextPay
-                ? `${nextPay.jobs.length} job${nextPay.jobs.length === 1 ? "" : "s"} finishing in ${monthLabel(thisMonth, { month: "long" })}${nextPay.bonus ? ` + ${money(nextPay.bonus)} bonus` : ""}${nextPay.expected ? " (some scheduled)" : ""}`
-                : `Jobs completed in ${monthLabel(thisMonth, { month: "long" })} pay out then`
-            }
-          />
+    { id: "payday", bare: true, smH: 4, at: { x: 0, y: 0, w: 4, h: 3, minW: 3, minH: 2 }, children: (
+          <div className="flex h-full flex-col p-4">
+            <div className="text-[12px] text-muted">Paydays · commission + bonus</div>
+            <div className="mt-2 grid flex-1 grid-cols-3 gap-3">
+              {[thisMonth, nextMonth(thisMonth), nextMonth(nextMonth(thisMonth))].map((m, i) => {
+                const p = sched.list.find((x) => x.month === m);
+                const total = (p?.commission ?? 0) + (p?.bonus ?? 0);
+                return (
+                  <div key={m} className={`min-w-0 ${i ? "border-l border-line pl-3" : ""}`}>
+                    <div className="text-[12px] font-medium">Early {monthLabel(m, { month: "short" })}</div>
+                    <div className={`mt-1 truncate text-[20px] font-semibold leading-none tabular-nums ${total ? "" : "text-faint"}`} title={p?.expected ? "Includes jobs still scheduled to finish" : undefined}>{p?.expected ? "~" : ""}{money(total)}</div>
+                    <div className="mt-1.5 text-[11px] leading-snug text-muted">
+                      {p?.jobs.length ? `${p.jobs.length} job${p.jobs.length === 1 ? "" : "s"}` : "No jobs yet"}
+                      {p?.bonus ? ` + ${money(p.bonus)} bonus` : ""}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
     ) },
-    { id: "soldmonth", bare: true, half: true, smH: 4, at: { x: 3, y: 0, w: 3, h: 3, minW: 2, minH: 2 }, children: (
+    { id: "soldmonth", bare: true, half: true, smH: 4, at: { x: 4, y: 0, w: 2, h: 3, minW: 2, minH: 2 }, children: (
           <Tile label={`Sold in ${monthLabel(thisMonth, { month: "long" })}`} value={money(month.volume)} sub={bonus ? `${money(bonus)} bonus earned · ${money(nextTier - month.volume)} to the next $500` : month.volume && month.margin < 0.45 && month.volume >= 100_000 ? `Margin ${pct(month.margin)}: needs 45% for the bonus` : `${money(nextTier - month.volume)} more for a ${money(monthlyBonus(nextTier, 1))} bonus`}>
             <Bar value={month.volume} max={nextTier} ok={!month.volume || month.margin >= 0.45} />
           </Tile>
