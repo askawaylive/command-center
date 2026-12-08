@@ -520,7 +520,7 @@ export function CommissionTracker({
           />
     ) },
     { id: "winrate", bare: true, half: true, smH: 4, at: { x: 10, y: 0, w: 2, h: 3, minW: 2, minH: 2 }, children: (
-          <Tile label="Win rate · 90 days" value={wr.rate === null ? "–" : pct(wr.rate)} sub={wr.rate === null ? "No estimates in the last 90 days" : `${wr.won} of ${wr.issued} estimates accepted · minimum 40%`}>
+          <Tile label="Win rate · 30 days" value={wr.rate === null ? "–" : pct(wr.rate)} sub={wr.rate === null ? "No estimates in the last 30 days" : `${wr.won} of ${wr.issued} estimates accepted · minimum 40%`}>
             {wr.rate !== null && <Bar value={wr.rate} max={1} ok={wr.rate >= 0.4} />}
           </Tile>
     ) },

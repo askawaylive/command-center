@@ -83,10 +83,10 @@ export function salesInYear(jobs: Job[], year: string) {
   return jobs.filter((j) => isSale(j) && j.soldDate!.startsWith(year)).reduce((t, j) => t + j.amount, 0);
 }
 
-/** Proposals issued in the last 90 days vs. how many were accepted. */
+/** Proposals issued in the last 30 days (Scott prefers a 30-day window) vs. how many were accepted. */
 export function winRate(jobs: Job[], today: string) {
   const from = new Date(today + "T00:00");
-  from.setDate(from.getDate() - 90);
+  from.setDate(from.getDate() - 30);
   const since = from.toISOString().slice(0, 10);
   const issued = jobs.filter((j) => j.sentDate >= since && j.sentDate <= today);
   const won = issued.filter((j) => !!j.soldDate || j.status === "sold" || j.status === "completed");
