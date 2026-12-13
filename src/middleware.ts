@@ -13,5 +13,6 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/|favicon.ico|login|api/login|api/health).*)"],
+  // The Claude connector (api/mcp, api/oauth, .well-known) has its own token sign-in.
+  matcher: ["/((?!_next/|favicon.ico|login|api/login|api/health|api/mcp|api/oauth/|\\.well-known/).*)"],
 };
